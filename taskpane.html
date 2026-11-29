@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DocKit</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>DocKit</h1>
+      <p class="sub">Import · Stil · Formalia</p>
+    </div>
+    <span id="hostPill" class="pill">verbinde …</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="import">Import</button>
+    <button role="tab" aria-selected="false" data-tab="human">Stil</button>
+    <button role="tab" aria-selected="false" data-tab="format">Format</button>
+  </nav>
+
+  <!-- ============================================================ IMPORT -->
+  <section id="tab-import" class="panel">
+    <div class="card">
+      <h2><span class="step">1</span>Import-Datei</h2>
+      <p class="muted">Die JSON-Datei, die <code>extract_pdf.py</code> aus dem Quell-PDF erzeugt hat.</p>
+      <label class="btn secondary file">
+        Datei öffnen …
+        <input id="fileInput" type="file" accept=".json,application/json" hidden />
+      </label>
+      <div id="fileInfo" class="muted small"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>Verfasser</h2>
+      <div class="row2">
+        <label>Person A<input id="authorA" type="text" placeholder="Nachname" /></label>
+        <label>Person B<input id="authorB" type="text" placeholder="Nachname" /></label>
+      </div>
+      <label class="check"><input id="optAuthorTag" type="checkbox" checked /> Namen in Klammern hinter jede Überschrift</label>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>Abschnitte</h2>
+      <div class="toolbar">
+        <button class="link" id="selAll">alle</button>
+        <button class="link" id="selNone">keine</button>
+        <span class="muted small" id="selCount"></span>
+      </div>
+      <ul id="sectionList" class="sections"><li class="empty">Noch keine Import-Datei geladen.</li></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">4</span>Einfügen</h2>
+      <fieldset class="opts">
+        <label class="check"><input id="optFootnotes" type="checkbox" checked /> Fußnoten als echte Word-Fußnoten</label>
+        <label class="check"><input id="optTables" type="checkbox" checked /> Tabellen</label>
+        <label class="check"><input id="optFigures" type="checkbox" checked /> Abbildungen</label>
+        <label class="check"><input id="optFixArtifacts" type="checkbox" checked /> Generator-Platzhalter bereinigen (APPX_ …)</label>
+        <label>Notizen unter Tabellen/Abbildungen
+          <select id="optNotes">
+            <option value="quelle" selected>nur „Quelle:“</option>
+            <option value="alle">Quelle, Hinweis, Beschreibung</option>
+            <option value="keine">keine</option>
+          </select>
+        </label>
+        <label>Einfügen an
+          <select id="optTarget">
+            <option value="marker" selected>Textteil-Marke der Vorlage</option>
+            <option value="cursor">aktueller Cursorposition</option>
+          </select>
+        </label>
+      </fieldset>
+      <button id="btnInsert" class="btn primary" disabled>Ausgewählte Abschnitte einfügen</button>
+      <button id="btnBib" class="btn secondary" disabled>Literaturverzeichnis einfügen</button>
+      <div id="progress" class="progress" hidden><div></div></div>
+      <ol id="log" class="log"></ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ STIL -->
+  <section id="tab-human" class="panel" hidden>
+    <div class="card">
+      <div class="row2">
+        <label>Modus
+          <select id="hMode">
+            <option value="formal" selected>Formal (wissenschaftlich)</option>
+            <option value="sachlich">Sachlich</option>
+          </select>
+        </label>
+        <label>Umfang
+          <select id="hScope">
+            <option value="selection" selected>Markierter Text</option>
+            <option value="document">Ganzes Dokument</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input id="hRhythm" type="checkbox" checked /> Satzrhythmus messen</label>
+      <label class="check"><input id="hFootnotes" type="checkbox" checked /> Fußnoten einbeziehen (bei „Ganzes Dokument“)</label>
+      <textarea id="testText" class="testonly" rows="7" placeholder="Testmodus außerhalb von Word: Text hier einfügen …"></textarea>
+      <button id="btnAnalyze" class="btn primary">Prüfen</button>
+      <p class="muted small">Prüft regelbasiert auf Floskeln, Kopula-Ersatz, Modewörter, Typografie und Satzrhythmus. Es wird nichts erfunden oder automatisch umgeschrieben: Ihr entscheidet je Fundstelle.</p>
+    </div>
+
+    <div id="hSummary" class="card" hidden></div>
+
+    <div id="hFindingsCard" class="card" hidden>
+      <div class="toolbar">
+        <h2 id="hFindingsTitle">Fundstellen</h2>
+        <button id="btnSafeFix" class="btn small secondary">Sichere Korrekturen anwenden</button>
+      </div>
+      <p class="muted small">„Sicher“ = nur Typografie und Artefakte (Anführungszeichen, Leerzeichen, Dezimalkomma, Steuerzeichen, APPX-Platzhalter).</p>
+      <ul id="hFindings" class="findings"></ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ FORMAT -->
+  <section id="tab-format" class="panel" hidden>
+    <div class="card">
+      <h2>Formalia</h2>
+      <dl class="facts">
+        <dt>Text</dt><dd>Times New Roman 12 pt, 1,5-zeilig, Blocksatz</dd>
+        <dt>Überschriften</dt><dd>Ebene 1: 16 pt · Ebene 2: 14 pt, fett</dd>
+        <dt>Fußnoten</dt><dd>10 pt, einzeilig, Kurzbeleg „Name, Jahr, S. x“</dd>
+        <dt>Ränder</dt><dd>o 3,0 · u 2,0 · l 3,5 · r 2,5 cm (über die Vorlage)</dd>
+        <dt>Anteile</dt><dd>Name in Klammern hinter jeder Überschrift</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <button id="btnStyles" class="btn secondary">Formatvorlagen im Dokument setzen</button>
+      <p class="muted small">Setzt Standard, Überschrift 1–2, Fußnotentext und Beschriftung auf die Vorgabewerte. Nötig nur, wenn ihr nicht mit der Vorlage startet.</p>
+      <button id="btnReset" class="btn secondary">Markierung auf Fließtext zurücksetzen</button>
+      <p class="muted small">Entfernt fremde Schriften, Größen, Einzüge und Hervorhebungen aus dem markierten Text (z. B. nach Kopieren aus dem PDF).</p>
+    </div>
+    <div class="card">
+      <button id="btnCheck" class="btn primary">Dokument auf Formalia prüfen</button>
+      <ul id="fFindings" class="findings"></ul>
+    </div>
+  </section>
+
+  <footer class="foot muted small">Läuft vollständig im Browser · keine Daten verlassen das Dokument</footer>
+
+  <script src="src/stylecheck.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

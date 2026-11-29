@@ -1,0 +1,12 @@
+{
+  "name": "dockit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Word-Add-in: Import, Stil- und Formalia-Prüfung.",
+  "scripts": {
+    "test": "node --test tests/stylecheck.test.js",
+    "serve": "node tools/serve.mjs 3000",
+    "manifest": "node tools/build-manifest.mjs"
+  },
+  "license": "MIT"
+}
